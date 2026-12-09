@@ -16,16 +16,6 @@ app = FastAPI(title="Story Studio", lifespan=life)
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    password = os.environ.get("STUDIO_PASSWORD")
-    if password:
-        try:
-            given = base64.b64decode(request.headers.get("authorization", "")[6:]).decode().split(":", 1)[1]
-        except Exception:
-            given = ""
-        if not secrets.compare_digest(given.encode(), password.encode()):
-            return Response("Password required", 401, {"WWW-Authenticate": 'Basic realm="Story Studio"'})
-    elif request.url.hostname not in ("127.0.0.1", "localhost", "testserver"):
-        return Response("Set STUDIO_PASSWORD to allow other devices.", 403)
     # blocks other websites from sending commands to the studio
     if request.method not in ("GET", "HEAD") and request.headers.get("x-studio") != "1":
         return JSONResponse({"detail": "Missing X-Studio header"}, 403)

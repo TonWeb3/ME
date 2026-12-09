@@ -13,8 +13,7 @@ npm install
 python main.py
 ```
 
-Open http://127.0.0.1:8097. For phone/tablet on the same Wi-Fi: `python main.py --lan`
-and use the printed password. Only on a trusted network; do not expose it to the internet.
+Open http://127.0.0.1:8097 (or `http://YOUR-SERVER-IP:8097` from any device).
 
 ## ComfyUI (comic and illustrated styles)
 `comfy-cli` is included in `requirements.txt`:
@@ -113,7 +112,7 @@ Character bank: in the script review you can save a character; ticking it under 
 
 1. Copy the folder, then run `pip install -r requirements.txt`, `python -m playwright install chromium`, and `npm install`.
 2. Install Ollama and pull the story model (`ollama pull qwen3:8b`); for comic/illustrated run `comfy --workspace=ComfyUI install --nvidia` and download models on the Models page.
-3. Start with a password: `STUDIO_PASSWORD=choose-one python main.py --lan --port 8097`, then open `http://SERVER-IP:8097` (on vast.ai use the port forwarding they give you). The connection is not encrypted, so put it behind HTTPS (for example a Cloudflare tunnel or nginx) if it is exposed to the internet.
+3. Start the server: `python main.py --port 8097`, then open `http://SERVER-IP:8097` (on vast.ai use the port forwarding they give you).
 
 ### Minimum server requirements
 
