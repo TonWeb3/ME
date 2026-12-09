@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+httpx
+pydantic
+playwright
+numpy
+soundfile
+kokoro-onnx
+edge-tts
+comfy-cli

@@ -1,0 +1,2 @@
+heroine.glb is from the "bay-ride" project (https://github.com/TonWeb3/bay-ride), MIT License, Copyright (c) 2026 Prasenjit.
+Permission is granted under the MIT License; the licence text is in LICENSE-bay-ride.txt.
