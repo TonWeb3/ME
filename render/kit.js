@@ -35,6 +35,13 @@ export function prop(kind,M,label=''){
   case'paper':{if(label){const pm=new T.MeshBasicMaterial({map:textTex(label)});B(.38,.24,.012,pm,0,-.08,.06,g)}else{B(.34,.22,.01,M(0xf5f0e2),0,-.08,.06,g);B(.24,.02,.012,M(0x3a6a8a),0,-.02,.065,g);B(.18,.015,.012,M(0x7a7a7a),-.03,-.09,.065,g)}break}
   case'key':Cy(.05,.05,.015,gold,0,.04,0,g,12).rotation.x=Math.PI/2;B(.025,.16,.015,gold,0,-.08,0,g);B(.05,.02,.015,gold,.03,-.13,0,g);break;
   case'coffee':Cy(.065,.055,.15,M(0xf2ece1),0,-.06,.02,g,12);Cy(.058,.058,.02,M(0x4a2c1a),0,.01,.02,g,10);break;
+  case'bag':Sp(.18,M(0x7a5636),0,-.22,0,g,1,1.15,.85);Cy(.06,.08,.08,gold,0,-.04,0,g,8);break;
+  case'gem':new T.Mesh(new T.OctahedronGeometry(.11),M(0x55e8ff,1.4));{const q=new T.Mesh(new T.OctahedronGeometry(.11),M(0x55e8ff,1.4));q.position.set(0,-.08,.05);g.add(q);break}
+  case'potion':Sp(.1,M(0x78ff8a,1.1),0,-.16,.02,g);Cy(.03,.04,.09,M(0xd8e8f0),0,-.04,.02,g,8);Cy(.035,.035,.03,wood,0,.02,.02,g,8);break;
+  case'camera':B(.22,.14,.12,dark,0,-.06,.04,g);Cy(.055,.055,.08,M(0x5a6270),0,-.06,.12,g,12).rotation.x=Math.PI/2;B(.06,.04,.04,steel,.06,.03,.04,g);break;
+  case'microphone':Cy(.022,.022,.22,dark,0,-.1,0,g,8);Sp(.055,steel,0,.04,0,g);break;
+  case'flashlight':Cy(.035,.045,.26,dark,0,-.08,.06,g,10).rotation.x=Math.PI/2;Cy(.048,.048,.02,M(0xfff4b0,1.5),0,-.08,.2,g,10).rotation.x=Math.PI/2;break;
+  case'map':{const mm=label?new T.MeshBasicMaterial({map:textTex(label,'#ebd8b0','#4a3018')}):M(0xebd8b0);B(.44,.3,.012,mm,0,-.08,.06,g);Cy(.02,.02,.32,wood,-.22,-.08,.06,g,8);Cy(.02,.02,.32,wood,.22,-.08,.06,g,8);break}
  }
  return g}
 // ---------- head items. D = {top,half,front,chin}: the head box of the host character, in metres, origin at eye level ----------
@@ -267,3 +274,51 @@ export class Explosion{
    else{q.m.position.set(q.d.x*tau,.5+q.d.y*tau*1.3,q.d.z*tau);q.m.scale.setScalar(q.r*(.5+tau*1.4));q.m.material.opacity=Math.max(0,.6*(1-tau/2.6))}}
   this.ring.scale.setScalar(.3+tau*9);this.ring.material.opacity=Math.max(0,.8*(1-tau/.9));this.ring.visible=tau<.9;
   this.L.intensity=Math.max(0,60*(1-tau/.8))*k;this.L.position.set(0,2,0);return Math.max(0,1-tau/1.1)}}
+
+// ---------- placeable scene objects: base at y=0, front faces +z ----------
+export function sceneObject(kind,M,colour=0x8a6a4a,label=''){
+ const g=new T.Group(),wood=M(0x6e4b2e),stone=M(0x7c8088),steel=M(0x9aa3ad),dark=M(0x23262e),gold=M(0xd9a441),col=M(colour);
+ const anim=[];
+ switch(kind){
+  case'atm':B(.95,2.05,.7,M(0x2f6a7a),0,1.02,0,g);B(.72,.52,.06,M(0x6ef0ff,1.1),0,1.42,.35,g);B(.64,.24,.08,steel,0,.95,.36,g);B(.22,.06,.04,M(0x55ff88,.9),.22,1.16,.37,g);B(.78,.18,.04,dark,0,1.88,.35,g);break;
+  case'desk':B(1.8,.1,1.0,wood,0,.85,0,g);for(const x of[-.8,.8])for(const z of[-.42,.42])B(.1,.85,.1,wood,x,.42,z,g);B(.35,.04,.26,M(0xf5f0e2),-.35,.92,.1,g);Cy(.04,.09,.28,gold,.58,1.04,-.2,g,10);Sp(.12,M(0xfff0a0,1.2),.58,1.22,-.2,g);break;
+  case'table':B(1.9,.1,1.1,wood,0,.82,0,g);for(const x of[-.82,.82])for(const z of[-.44,.44])B(.1,.82,.1,wood,x,.41,z,g);break;
+  case'chair':B(.55,.08,.55,wood,0,.5,0,g);B(.55,.65,.08,wood,0,.85,-.24,g);for(const x of[-.22,.22])for(const z of[-.22,.22])B(.07,.5,.07,wood,x,.25,z,g);break;
+  case'bed':B(1.5,.45,2.2,wood,0,.22,0,g);B(1.42,.26,2.08,M(0xe8e4dc),0,.55,0,g);B(1.44,.22,1.45,col,0,.6,.28,g);B(.95,.16,.42,M(0xffffff),0,.74,-.72,g);B(1.5,.9,.12,wood,0,.65,-1.08,g);break;
+  case'tv':{B(1.3,.85,.18,dark,0,1.15,0,g);const sm=label?new T.MeshBasicMaterial({map:textTex(label,'#162238','#8ef0ff')}):M(0x66c8ff,1.0);B(1.16,.68,.04,sm,0,1.17,.09,g);B(.22,.5,.14,dark,0,.45,0,g);B(.7,.08,.36,dark,0,.04,0,g);break}
+  case'computer':{B(1.4,.08,.8,wood,0,.8,0,g);for(const x of[-.62,.62])B(.08,.8,.72,dark,x,.4,0,g);const sm=label?new T.MeshBasicMaterial({map:textTex(label,'#0f1a28','#6ef0ff')}):M(0x55d8ff,1.1);B(.75,.48,.06,dark,0,1.22,-.1,g);B(.68,.42,.04,sm,0,1.22,-.06,g);B(.55,.04,.22,steel,0,.86,.18,g);break}
+  case'sign':{Cy(.06,.06,2.1,wood,0,1.05,0,g,8);const sm=new T.MeshBasicMaterial({map:textTex(label||'NOTICE','#f5ebd2','#18181e')});B(1.45,.75,.08,wood,0,1.85,0,g);B(1.36,.66,.02,sm,0,1.85,.045,g);break}
+  case'clock_tower':{B(2.1,5.2,2.1,stone,0,2.6,0,g);const rf=new T.Mesh(new T.ConeGeometry(1.75,1.8,4),M(0x4a3530));rf.position.set(0,6.1,0);rf.rotation.y=Math.PI/4;rf.castShadow=true;g.add(rf);
+   const face=Cy(.76,.76,.08,M(0xfff5dc,.8),0,4.2,1.06,g,24);face.rotation.x=Math.PI/2;
+   const rim=new T.Mesh(new T.TorusGeometry(.78,.06,8,28),gold);rim.position.set(0,4.2,1.1);g.add(rim);
+   const h1=new T.Group();h1.position.set(0,4.2,1.12);g.add(h1);B(.06,.45,.03,dark,0,.2,0,h1);
+   const h2=new T.Group();h2.position.set(0,4.2,1.14);g.add(h2);B(.04,.62,.03,dark,0,.28,0,h2);
+   anim.push(t=>{h1.rotation.z=-t*.25;h2.rotation.z=-t*1.6});break}
+  case'door':B(1.35,2.45,.18,wood,0,1.22,0,g);B(1.1,2.28,.2,col,0,1.16,0,g);Sp(.06,gold,.4,1.1,.13,g);break;
+  case'safe':{B(1.15,1.35,1.0,dark,0,.67,0,g);B(1.0,1.2,.08,steel,0,.67,.5,g);const dl=Cy(.18,.18,.08,gold,0,.74,.56,g,16);dl.rotation.x=Math.PI/2;B(.08,.36,.08,gold,.32,.67,.56,g);if(label){const sm=new T.MeshBasicMaterial({map:textTex(label,'#23262e','#ffd27a')});B(.7,.22,.02,sm,0,1.12,.55,g)}break}
+  case'crate':B(1.05,1.05,1.05,wood,0,.52,0,g);B(1.1,.12,1.1,M(0x4f351e),0,.1,0,g);B(1.1,.12,1.1,M(0x4f351e),0,.95,0,g);break;
+  case'barrel':Cy(.42,.42,1.05,wood,0,.52,0,g,14);Cy(.44,.44,.08,dark,0,.25,0,g,14);Cy(.44,.44,.08,dark,0,.8,0,g,14);break;
+  case'mailbox':Cy(.06,.06,1.2,dark,0,.6,0,g,8);B(.46,.38,.66,M(0x3a6ab8),0,1.35,0,g);B(.05,.25,.05,M(0xd9453b),.25,1.45,.1,g);break;
+  case'bench':B(2.0,.1,.62,wood,0,.5,0,g);B(2.0,.48,.08,wood,0,.82,-.28,g);for(const x of[-.82,.82])B(.1,.5,.56,dark,x,.25,0,g);break;
+  case'chest':B(1.1,.6,.72,wood,0,.3,0,g);Cy(.36,.36,1.1,wood,0,.6,0,g,12).rotation.z=Math.PI/2;B(1.14,.08,.76,gold,0,.58,0,g);B(.16,.18,.08,M(0xffe066,1.1),0,.52,.38,g);break;
+  case'portal':{const r1=new T.Mesh(new T.TorusGeometry(1.25,.14,12,32),M(0x8a5cff,1.4));r1.position.set(0,1.6,0);g.add(r1);
+   const core=new T.Mesh(new T.CircleGeometry(1.15,28),new T.MeshBasicMaterial({color:0x5ce8ff,transparent:true,opacity:.65,side:T.DoubleSide}));core.position.set(0,1.6,0);g.add(core);
+   const r2=new T.Mesh(new T.TorusGeometry(.85,.06,8,24),M(0xd8b4ff,1.5));r2.position.set(0,1.6,.04);g.add(r2);
+   const L=new T.PointLight(0x8866ff,2.5,8);L.position.set(0,1.6,.6);g.add(L);
+   anim.push(t=>{r1.rotation.z=t*1.2;r2.rotation.z=-t*2.1;core.scale.setScalar(.94+.08*Math.sin(t*4))});break}
+  case'throne':B(1.2,.6,1.0,stone,0,.3,0,g);B(1.2,2.1,.22,stone,0,1.35,-.42,g);B(.18,1.0,1.0,gold,-.55,.8,0,g);B(.18,1.0,1.0,gold,.55,.8,0,g);B(1.0,.18,.9,M(0x9c2f35),0,.65,0,g);Sp(.2,gold,0,2.5,-.42,g);break;
+  case'statue':B(1.1,.8,1.1,stone,0,.4,0,g);Cy(.32,.4,1.3,stone,0,1.45,0,g,12);Sp(.28,stone,0,2.35,0,g);break;
+  case'altar':B(1.6,.95,.9,stone,0,.47,0,g);B(1.8,.12,1.05,stone,0,.98,0,g);const cr=new T.Mesh(new T.OctahedronGeometry(.32),M(0x6ef0ff,1.4));cr.position.set(0,1.5,0);g.add(cr);anim.push(t=>{cr.rotation.y=t*1.6;cr.position.y=1.5+Math.sin(t*2.4)*.08});break;
+  case'campfire':{for(let i=0;i<6;i++){const a=i/6*6.28;Sp(.16,stone,Math.cos(a)*.55,.12,Math.sin(a)*.55,g)}
+   for(let i=0;i<3;i++){const lg=Cy(.08,.09,.85,wood,0,.18,0,g,6);lg.rotation.z=1.1;lg.rotation.y=i*2.1}
+   const fs=[];for(let i=0;i<5;i++){const fl=new T.Mesh(new T.ConeGeometry(.16,.55,6),M(i%2?0xff7a2a:0xffd84a,1.6));fl.position.set((i-2)*.09,.42,(i%2-.5)*.08);g.add(fl);fs.push(fl)}
+   const L=new T.PointLight(0xff9a3a,3.2,9);L.position.set(0,.8,0);g.add(L);
+   anim.push(t=>{fs.forEach((fl,i)=>{fl.scale.y=.75+.45*Math.sin(t*11+i*1.7);fl.rotation.y=t*3+i});L.intensity=2.8+.8*Math.sin(t*14)});break}
+  case'tombstone':B(.85,1.25,.22,stone,0,.62,0,g);Cy(.42,.42,.22,stone,0,1.25,0,g,14).rotation.x=Math.PI/2;B(1.05,.18,.42,stone,0,.09,0,g);break;
+  case'console':{B(1.7,1.0,.85,dark,0,.5,0,g);const sm=label?new T.MeshBasicMaterial({map:textTex(label,'#0a1a2a','#55ffaa')}):M(0x4ad8ff,1.2);const sc=B(1.5,.68,.06,sm,0,1.35,-.28,g);sc.rotation.x=-.2;
+   const led=Sp(.06,M(0xff4455,1.6),.65,1.04,.2,g);anim.push(t=>{led.visible=Math.sin(t*6)>0});break}
+  case'rocket':Cy(.55,.72,3.4,M(0xe8ecf2),0,1.9,0,g,16);Cy(.01,.55,1.1,M(0xc2453b),0,4.15,0,g,16);Sp(.25,M(0x6ef0ff,1.2),0,2.5,.56,g);for(let i=0;i<3;i++){const a=i*2.094;const f=B(.12,.9,.55,M(0xc2453b),Math.cos(a)*.75,.45,Math.sin(a)*.75,g);f.rotation.y=-a}break;
+  case'bomb':{Sp(.38,dark,0,.38,0,g);Cy(.1,.1,.14,steel,0,.78,0,g,10);const led=Sp(.09,M(0xff2a3a,1.8),0,.45,.36,g);anim.push(t=>{led.visible=Math.sin(t*10)>0});break}
+ }
+ g.userData.anim=anim;return g}
+export function updateObject(g,t){(g.userData.anim||[]).forEach(fn=>fn(t))}

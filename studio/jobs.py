@@ -116,12 +116,13 @@ def shot_prompt(story, shot, style, width=720, height=1280):
     crowd = {"few": ", a few blurred dark silhouettes of onlookers far behind", "crowd": ", a crowd of blurred dark silhouettes far behind"}.get(shot.crowd, "")
     cars = "".join(f", a {v.kind.replace('_', ' ')} {VEHICLE_WORDS[v.move]}" for v in shot.vehicles)
     pets = "".join(f", a {c.kind} {CREATURE_WORDS[c.move]}" for c in shot.creatures)
+    objs = "".join(f", a {o.kind.replace('_', ' ')}" + (f' labeled "{o.label.strip()}"' if o.label.strip() else "") for o in shot.objects)
     old = ", faded sepia old-photograph memory look" if shot.flashback else ""
     boom = ", a huge fiery explosion with smoke and debris" if shot.effect == "explosion" else ""
     sky = "" if shot.weather == "clear" else f", {shot.weather} weather"
     txt = f', clearly showing legible text "{shot.prop_text.strip()}"' if (shot.prop_text or "").strip() else ""
     comp = "widescreen cinematic composition" if width > height else "vertical composition"
-    bits = [st.STYLES[style]["look"], cam, light, cast, (shot.image_prompt or shot.narration or shot.dialogue) + feel + cars + pets + boom + sky + txt + crowd + old, comp]
+    bits = [st.STYLES[style]["look"], cam, light, cast, (shot.image_prompt or shot.narration or shot.dialogue) + feel + cars + pets + objs + boom + sky + txt + crowd + old, comp]
     return ". ".join(b for b in bits if b)
 
 def _safe_name(name):

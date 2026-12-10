@@ -31,6 +31,7 @@ PALETTE = [("#8d5a3b", "#1c1410", "#2f7f78"), ("#e0b48f", "#6b3a1e", "#9c2f35"),
            ("#6b4a35", "#d8d8d8", "#3b4f8c"), ("#c98e66", "#222222", "#6e5a1f")]
 
 Prop = Literal[cap.PROPS]
+ObjectKind = Literal[cap.OBJECTS]
 Mask = Literal[cap.MASKS]
 Headgear = Literal[cap.HEADGEAR]
 OutfitStyle = Literal[cap.OUTFITS]
@@ -101,6 +102,12 @@ class Vehicle(BaseModel):
     rider: str = Field(default="", max_length=40)   # a cast member sitting on or in it
     color: Optional[str] = Field(default=None, pattern=HEX)
 
+class SceneObject(BaseModel):
+    kind: ObjectKind = "crate"
+    slot: Slot = "right"
+    label: str = Field(default="", max_length=30)   # optional readable text on sign/tv/console
+    color: Optional[str] = Field(default=None, pattern=HEX)
+
 class Shot(BaseModel):
     narration: str = Field(default="", max_length=220)
     speaker: str = Field(default="", max_length=40)
@@ -117,6 +124,7 @@ class Shot(BaseModel):
     weather: Weather = "clear"
     vehicles: list[Vehicle] = Field(default_factory=list, max_length=2)
     creatures: list[Creature] = Field(default_factory=list, max_length=2)
+    objects: list[SceneObject] = Field(default_factory=list, max_length=3)
     title_card: str = Field(default="", max_length=60)                  # full-screen caption, e.g. "Ten years later"
     prop_text: str = Field(default="", max_length=40)                   # short readable text on paper/flag/sign
     reaction: Literal[cap.REACTIONS] = "none"                           # floating comic/anime reaction icon
@@ -212,8 +220,15 @@ class Story(BaseModel):
         empty = [i + 1 for i, sh in enumerate(self.shots) if not (sh.narration.strip() or sh.dialogue.strip())]
         if empty:
             raise ValueError(f"Shots {empty[:5]} have no narration or dialogue. Every shot must have non-empty narration or dialogue.")
+        narrs = [sh.narration.strip().lower() for sh in self.shots if sh.narration.strip()]
+        if len(narrs) >= 4 and len(set(narrs)) < len(narrs) - 1:
+            raise ValueError("Multiple shots repeat the exact same narration line. Every shot must advance the story with a new line.")
         if len(self.shots) >= 4 and len({sh.scene for sh in self.shots}) == 1 and len({sh.camera for sh in self.shots}) == 1 and all(not sh.staging and sh.action == "idle" for sh in self.shots):
             raise ValueError("All shots are identical static idle stubs. Vary scene, camera, and staging moves across shots.")
+        if len(self.shots) >= 5:
+            moves = {x.move for sh in self.shots for x in sh.staging if x.move != "idle"} | {sh.action for sh in self.shots if sh.action != "idle"}
+            if len(moves) < 2:
+                raise ValueError("Characters stand idle in almost every shot. Give characters active moves (walk, point, hold_up, reach, punch, dodge, shrug, sit, phone, cheer, etc.).")
         return self
 
 def strike_times(shot, length):
@@ -386,13 +401,13 @@ def ollama_schema():
     defs = sc.get("$defs", {})
     if "Shot" in defs:
         defs["Shot"]["required"] = list(dict.fromkeys(defs["Shot"].get("required", []) +
-            ["narration", "scene", "mood", "camera", "expression", "image_prompt", "staging"]))
+            ["narration", "scene", "mood", "camera", "expression", "effect", "transition", "image_prompt", "staging", "objects"]))
         if "narration" in defs["Shot"].get("properties", {}):
             defs["Shot"]["properties"]["narration"]["minLength"] = 4
     if "Character" in defs:
-        defs["Character"]["required"] = list(dict.fromkeys(defs["Character"].get("required", []) + ["name", "gender", "voice", "look"]))
+        defs["Character"]["required"] = list(dict.fromkeys(defs["Character"].get("required", []) + ["name", "gender", "voice", "look", "skin", "hair", "outfit"]))
     if "Stage" in defs:
-        defs["Stage"]["required"] = list(dict.fromkeys(defs["Stage"].get("required", []) + ["who", "slot", "move"]))
+        defs["Stage"]["required"] = list(dict.fromkeys(defs["Stage"].get("required", []) + ["who", "slot", "move", "holds", "power"]))
     return sc
 
 def write(settings, style, idea, reference, shots, bank=(), genre="", prev_summary=""):
@@ -401,7 +416,7 @@ def write(settings, style, idea, reference, shots, bank=(), genre="", prev_summa
     last = None
     for _ in range(3):
         body = {"model": settings["llm_model"], "stream": False, "keep_alive": 0, "format": schema,
-                "options": {"num_ctx": 16384}, "think": False, "messages": messages}
+                "options": {"num_ctx": 16384, "temperature": 0.8, "repeat_penalty": 1.18}, "think": False, "messages": messages}
         r = httpx.post(settings["ollama_url"] + "/api/chat", json=body, timeout=900)
         if r.status_code != 200:
             raise RuntimeError(f"Ollama error: {r.text[:300]}")

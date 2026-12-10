@@ -1,5 +1,6 @@
 """Everything the 3D styles can show. The story model is told this list, so it only writes what can be drawn."""
-PROPS = ("none", "sword", "axe", "spear", "shield", "bow", "staff", "hammer", "pistol", "rifle", "torch", "lantern", "wrench", "shovel", "book", "flag", "briefcase", "phone", "paper", "key", "coffee")
+PROPS = ("none", "sword", "axe", "spear", "shield", "bow", "staff", "hammer", "pistol", "rifle", "torch", "lantern", "wrench", "shovel", "book", "flag", "briefcase", "phone", "paper", "key", "coffee", "bag", "gem", "potion", "camera", "microphone", "flashlight", "map")
+OBJECTS = ("atm", "desk", "table", "chair", "bed", "tv", "computer", "sign", "clock_tower", "door", "safe", "crate", "barrel", "mailbox", "bench", "chest", "portal", "throne", "statue", "altar", "campfire", "tombstone", "console", "rocket", "bomb")
 MASKS = ("none", "eye_mask", "half_mask", "full_mask", "gas_mask")
 HEADGEAR = ("none", "cap", "helmet", "hood", "crown")
 OUTFITS = ("casual", "uniform", "armor", "hero_suit", "suit", "robe", "rags")
@@ -48,7 +49,8 @@ def describe(style, scenes=(), moods=(), settings=None):
         out.append(f"- Cameras: push_in, orbit, pull_up, fight, closeup, ots. Mood lighting: morning, day, sunset, dusk, night, magic. Weather: {', '.join(WEATHER)}.")
         if res["portraits"]:
             out.append(f"- Reference character portraits available: {', '.join(res['portraits'])}.")
-    out.append(f"- Held props (stage.holds): {', '.join(PROPS[1:])}. Pair everyday props (paper, phone, key, coffee) with moves (hold_up, phone, sit, shrug) and use prop_text for short readable labels on paper/flag/signs.")
+    out.append(f"- Held props (stage.holds): {', '.join(PROPS[1:])}. Pair everyday props (paper, phone, key, coffee, bag, gem, potion, microphone, flashlight, map) with moves (hold_up, phone, sit, shrug) and use prop_text for short readable labels on paper/flag/signs.")
+    out.append(f"- Placeable scene objects per shot (shot.objects, max 3; each has kind, slot left/center/right/back, optional label text): {', '.join(OBJECTS)}. Use these to build the exact props, landmarks, and set pieces your story needs in any scene (e.g., clock_tower, atm, safe, portal, chest, campfire, desk, sign with label, console, rocket, tombstone).")
     out.append(f"- Masks: {', '.join(MASKS[1:])}. Headgear: {', '.join(HEADGEAR[1:])}. A cape can be on or off.")
     out.append(f"- Outfit styles: {', '.join(OUTFITS)}. Military: uniform with cap. Knight: armor with helmet. Superhero: hero_suit with cape.")
     out.append(f"- Powers (stage.power): {', '.join(POWERS[1:])}. Shown as glowing auras and bursts around that character.")
@@ -60,8 +62,10 @@ def describe(style, scenes=(), moods=(), settings=None):
         out.append(f"- Custom music tracks installed (prefer these moods when fitting): {', '.join(res['music'])}.")
     if res["sfx"]:
         out.append(f"- Custom SFX installed: {', '.join(res['sfx'])}.")
-    out.append("HOW TO USE RESOURCES WELL:")
-    out.append("- Design the story specifically around the props, sets, vehicles, creatures, powers, forms, and gestures listed above so every beat has a clear, renderable visual payoff. Never invent objects, locations, or actions the style cannot show.")
+    out.append("HOW TO USE RESOURCES WELL (STRICT — DO NOT BREAK THESE RULES):")
+    out.append("- NEVER invent landmarks, buildings, or objects that are NOT in the lists above. Build your story around the real scenes AND placeable shot.objects above (e.g., place a clock_tower, atm, safe, chest, portal, campfire, desk, sign, console, rocket, tombstone, or throne right into the shot whenever the story needs it!).")
+    out.append("- MAKE EVERY SHOT VISUALLY ACTIVE: never leave characters just standing 'idle' shot after shot. Use real movement (walk, point, reach, hold_up, phone, sit, shrug, punch, kick, block, dodge, hit, fall, cheer), give characters props (key, lantern, paper, phone, sword, pistol, briefcase, book, torch), add dialogue between characters in at least 2 shots, and use powers, effects (crystal, fire, explosion, impact, growth), vehicles, creatures, weather, reactions, and 'whip' transitions where the plot calls for them.")
+    out.append("- Write concrete, dramatic story beats with real conflict and a twist — NEVER write vague repetitive poetry.")
     out.append("- Level-ups and transformations: give the character forms (for example Recruit, Soldier, Commander). In the shot where the change happens, set that character's stage.form to the new form and add a power, so the video shows a flash and the new look. Keep the same form in the shots that follow.")
     out.append("- Keep one outfit style per form. A character only changes clothes when the story changes their form.")
     out.append("- A prop must make sense: swords and axes for close fights, guns for aimed shots (move point), a shield with block, paper with hold_up, phone with phone.")
