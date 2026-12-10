@@ -208,23 +208,23 @@ function buildFace(c,a,idx){
  const flat=(c0,o={})=>tm(c0,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...o});
  const circ=r=>new T.CircleGeometry(r,20);
  for(const s of[1,-1]){const x=s*L.eye.x,y=L.headC[1]+L.eye.y;
-  const grp=[];const white=dec(circ(1),flat(0xfaf6f2),x,y);white.scale.set(L.eye.hw*F,L.eye.hh*F,1);
-  const iris=dec(circ(1),flat(eyeCol),x,y-.0004,0,.0016);iris.scale.set(.0085*F,.0098*F,1);
-  const pupil=dec(circ(1),flat(0x1a1218),x,y-.0004,0,.002);pupil.scale.set(.0042*F,.0052*F,1);
-  const hi=dec(circ(1),flat(0xffffff),x+s*.003,y+.003,0,.0024);hi.scale.set(.0017*F,.0017*F,1);
-  const lid=dec(circ(1),flat(0x2a1a1a),x,y+.0035,0,.0014);lid.scale.set((L.eye.hw+.002)*F,(L.eye.hh*.5)*F,1);lid.userData.lift=.0035;
+  const grp=[];const white=dec(circ(1),flat(0xfaf6f2),x,y,0,.0026);white.scale.set(L.eye.hw*F,L.eye.hh*F,1);
+  const iris=dec(circ(1),flat(eyeCol),x,y-.0004,0,.0040);iris.scale.set(.0085*F,.0098*F,1);
+  const pupil=dec(circ(1),flat(0x1a1218),x,y-.0004,0,.0050);pupil.scale.set(.0042*F,.0052*F,1);
+  const hi=dec(circ(1),flat(0xffffff),x+s*.003,y+.003,0,.0058);hi.scale.set(.0017*F,.0017*F,1);
+  const lid=dec(circ(1),flat(0x2a1a1a),x,y+.0035,0,.0032);lid.scale.set((L.eye.hw+.002)*F,(L.eye.hh*.5)*F,1);lid.userData.lift=.0035;
   face.eyes.push({s,parts:[white,iris,pupil,hi],lid,y,base:[white.scale.y,iris.scale.y,pupil.scale.y,hi.scale.y],
    gaze:[iris,pupil,hi].map(m=>({m,x:m.position.x,y:m.position.y}))});
-  const bw=new T.PlaneGeometry(1,1),brow=dec(bw,flat(man?0x241a14:new T.Color(a.hair).multiplyScalar(.7)),s*(L.brow.x0+L.brow.x1)/2,L.headC[1]+L.brow.y,0,.0012);brow.scale.set((L.brow.x1-L.brow.x0)*1.15,(man?.0058:.0036),1);
+  const bw=new T.PlaneGeometry(1,1),brow=dec(bw,flat(man?0x241a14:new T.Color(a.hair).multiplyScalar(.7)),s*(L.brow.x0+L.brow.x1)/2,L.headC[1]+L.brow.y,0,.0036);brow.scale.set((L.brow.x1-L.brow.x0)*1.15,(man?.0058:.0036),1);
   face.brows.push({s,m:brow,y:brow.position.y,x:s*(L.brow.x0+L.brow.x1)/2,base:brow.quaternion.clone()})}
  const my=L.headC[1]+L.mouth.y,lipc=man?new T.Color(a.skin).multiplyScalar(.72):new T.Color(0xc4605a);
- const mk=(n,geo,mat,rz=0)=>{const m=dec(geo,mat,0,my,rz,.0014);m.visible=false;face.mouths[n]=m};
+ const mk=(n,geo,mat,rz=0)=>{const m=dec(geo,mat,0,my,rz,.0036);m.visible=false;face.mouths[n]=m};
  mk('line',new T.PlaneGeometry(.021,.0032),flat(lipc));
  mk('smile',new T.TorusGeometry(.0115,.0017,6,14,Math.PI),flat(lipc),Math.PI);
  mk('frown',new T.TorusGeometry(.0105,.0017,6,14,Math.PI),flat(lipc),0);
- { const o=dec(circ(1),flat(0x4a1a22),0,my,0,.0014);o.scale.set(.0088,.0092,1);o.userData.b=[.0088,.0092];o.visible=false;face.mouths.open=o;
-   const p=dec(circ(1),flat(0x4a1a22),0,my,0,.0014);p.scale.set(.0056,.0068,1);p.userData.b=[.0056,.0068];p.visible=false;face.mouths.o=p }
- const nose=dec(circ(1),flat(new T.Color(a.skin).multiplyScalar(.82)),0,L.headC[1]+L.nose.y,0,.0012);nose.scale.set(.006,.004,1);
+ { const o=dec(circ(1),flat(0x4a1a22),0,my,0,.0036);o.scale.set(.0088,.0092,1);o.userData.b=[.0088,.0092];o.visible=false;face.mouths.open=o;
+   const p=dec(circ(1),flat(0x4a1a22),0,my,0,.0036);p.scale.set(.0056,.0068,1);p.userData.b=[.0056,.0068];p.visible=false;face.mouths.o=p }
+ const nose=dec(circ(1),flat(new T.Color(a.skin).multiplyScalar(.82)),0,L.headC[1]+L.nose.y,0,.0024);nose.scale.set(.006,.004,1);
  if(!man)for(const s of[1,-1]){const b=dec(circ(1),flat(new T.Color(a.skin).lerp(new T.Color(0xff7a7a),.35),{transparent:true,opacity:.45}),s*L.blush.x,L.headC[1]+L.blush.y,0,.001);b.scale.set(.012,.007,1)}
  c.face=face;c.faceState=null}
 function setFace(c,expr,sp,t,n){
@@ -233,7 +233,7 @@ function setFace(c,expr,sp,t,n){
  if(!c.faceState)c.faceState={tilt:tgtTilt,by:tgtBy,open:tgtOpen,talk:sp?sp.open:0};
  else{const a=.32;c.faceState.tilt+=(tgtTilt-c.faceState.tilt)*a;c.faceState.by+=(tgtBy-c.faceState.by)*a;c.faceState.open+=(tgtOpen-c.faceState.open)*a;c.faceState.talk+=((sp?sp.open:0)-c.faceState.talk)*.48}
  const st=c.faceState,bl=blinkCurve(t,n);
- const gx=Math.sin(t*.7+n*1.9)*.0018+Math.sin(t*2.1+n)*.0006,gy=Math.sin(t*.5+n*2.7)*.0008;
+ const gx=Math.sin(t*.7+n*1.9)*.0010,gy=Math.sin(t*.5+n*2.7)*.0005;
  for(const x of f.eyes){const open=Math.max(.07,st.open*(1-bl*.9));
   x.parts.forEach((m,i)=>{m.scale.y=x.base[i]*(i==0?open:Math.min(open,1.12))});
   x.lid.scale.y=.0059*1.45*Math.max(.45,1.2-open*.55+bl*.4);
@@ -253,7 +253,7 @@ function pose(c,x,u,t,ext,sideIdx,rec,w,n,wk){
  const B=c.bones;for(const k in c.rest)B[k].quaternion.copy(c.rest[k]);c.g.updateMatrixWorld(true);
  const br=Math.sin(t*1.85+n);
  rot(c,'spine1','x',.022*br);rot(c,'spine2','x',-.012*br);rot(c,'head','y',Math.sin(t*.85+n)*.09);rot(c,'head','z',Math.sin(t*.6+n)*.025);
- rot(c,'upperarm_L','z',.03+.015*br);rot(c,'upperarm_R','z',-.03-.015*br);
+ rot(c,'upperarm_L','z',-.30+.015*br);rot(c,'upperarm_R','z',.30-.015*br);rot(c,'forearm_L','x',-.16);rot(c,'forearm_R','x',-.16);
  const arm=['upperarm_L','upperarm_R'],fore=['forearm_L','forearm_R'],th=['thigh_L','thigh_R'],sh=['shin_L','shin_R'],ft=['foot_L','foot_R'];
  let ox=0,oy=0,oz=0,rx=0,rz=0;
  switch(x.move){

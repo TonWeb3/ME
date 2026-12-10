@@ -209,6 +209,11 @@ class Story(BaseModel):
                 if v.rider not in names:
                     v.rider = ""
             shot.present = [n for n in dict.fromkeys(shot.present) if n in names]
+        empty = [i + 1 for i, sh in enumerate(self.shots) if not (sh.narration.strip() or sh.dialogue.strip())]
+        if empty:
+            raise ValueError(f"Shots {empty[:5]} have no narration or dialogue. Every shot must have non-empty narration or dialogue.")
+        if len(self.shots) >= 4 and len({sh.scene for sh in self.shots}) == 1 and len({sh.camera for sh in self.shots}) == 1 and all(not sh.staging and sh.action == "idle" for sh in self.shots):
+            raise ValueError("All shots are identical static idle stubs. Vary scene, camera, and staging moves across shots.")
         return self
 
 def strike_times(shot, length):
@@ -297,6 +302,7 @@ def build_prompt(style, idea, reference="", shots=6, bank=(), genre="", prev_sum
     real = bool(reference.strip())
     p = (f"Write {'a short story' if real else 'an original short story'} for a {orient} video. "
          f"Visual style: {STYLES[style]['look']}. Idea: {idea}. Write exactly {shots} shots. "
+         "CRITICAL: Every shot object MUST have non-empty narration, scene, mood, camera, expression, staging (who, slot, move), and image_prompt — NEVER output empty {} shot objects. "
          "Narration: one sentence of at most 14 words per shot. Describe one main character and pick hex colours. "
          "List up to 4 characters in cast, each with a different voice (af_/bf_ are female, am_/bm_ male). "
          "Some shots may add a short dialogue line with its speaker. Set emotion, pace (0.7-1.4) and pause (seconds) to suit each shot. "
@@ -373,11 +379,28 @@ def for_style(story, style):
             shot.mood = SWAP_MOOD.get(shot.mood, MOODS[style][0])
     return story
 
+def ollama_schema():
+    """JSON schema for Ollama structured output: forces key story/shot fields to be required so small models cannot emit empty {} stubs."""
+    sc = Story.model_json_schema()
+    sc["required"] = list(dict.fromkeys(sc.get("required", []) + ["title", "description", "tags", "cast", "shots"]))
+    defs = sc.get("$defs", {})
+    if "Shot" in defs:
+        defs["Shot"]["required"] = list(dict.fromkeys(defs["Shot"].get("required", []) +
+            ["narration", "scene", "mood", "camera", "expression", "image_prompt", "staging"]))
+        if "narration" in defs["Shot"].get("properties", {}):
+            defs["Shot"]["properties"]["narration"]["minLength"] = 4
+    if "Character" in defs:
+        defs["Character"]["required"] = list(dict.fromkeys(defs["Character"].get("required", []) + ["name", "gender", "voice", "look"]))
+    if "Stage" in defs:
+        defs["Stage"]["required"] = list(dict.fromkeys(defs["Stage"].get("required", []) + ["who", "slot", "move"]))
+    return sc
+
 def write(settings, style, idea, reference, shots, bank=(), genre="", prev_summary=""):
     messages = [{"role": "user", "content": build_prompt(style, idea, reference, shots, bank, genre, prev_summary, settings)}]
+    schema = ollama_schema()
     last = None
     for _ in range(3):
-        body = {"model": settings["llm_model"], "stream": False, "keep_alive": 0, "format": Story.model_json_schema(),
+        body = {"model": settings["llm_model"], "stream": False, "keep_alive": 0, "format": schema,
                 "options": {"num_ctx": 16384}, "think": False, "messages": messages}
         r = httpx.post(settings["ollama_url"] + "/api/chat", json=body, timeout=900)
         if r.status_code != 200:
